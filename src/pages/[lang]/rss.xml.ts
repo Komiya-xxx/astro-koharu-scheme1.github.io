@@ -3,6 +3,7 @@ import { siteConfig } from '@constants/site-config';
 import { getCategoryArr, getPostSlug, getSortedPosts } from '@lib/content';
 import { encodeSlug } from '@lib/route';
 import { buildRssItemFields } from '@lib/rss-utils';
+import { sitePath } from '@lib/site-path';
 import type { APIContext } from 'astro';
 import type { BlogPost } from 'types/blog';
 import { getHtmlLang, localizedPath } from '@/i18n';
@@ -25,7 +26,7 @@ export async function GET(context: APIContext) {
     site,
     trailingSlash: false,
     customData: `<language>${getHtmlLang(lang)}</language>`,
-    stylesheet: '/rss/feed.xsl',
+    stylesheet: sitePath('/rss/feed.xsl'),
     items: posts.slice(0, 20).map((post: BlogPost) => {
       const categoryArr = getCategoryArr(post.data.categories?.[0]);
       const categories = [

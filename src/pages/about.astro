@@ -1,0 +1,20 @@
+---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import ResearchPage from '@components/research-group/ResearchPage.astro';
+import { siteConfig } from '@constants/site-config';
+import { campusPhotos, researchAreas } from '@lib/research-group/group';
+import { sitePath } from '@lib/site-path';
+---
+
+<ResearchPage title="About" description={siteConfig.description}>
+  <div class="research-container research-narrow research-interior research-flow">
+    <h1>About the Group</h1>
+    <p>{siteConfig.description} The group is based in the Department of Forensic Medicine at the West China School of Basic Medical Sciences &amp; Forensic Medicine, Sichuan University.</p>
+    <ResponsiveImage src={campusPhotos.tower} alt="Campus clock tower beside a golden ginkgo tree" class="research-photo" sizes="(max-width: 800px) 95vw, 800px" />
+    <section class="research-block">
+      <h2>Research Areas</h2>
+      <ul class="research-bullets">{researchAreas.map((area) => <li>{area}</li>)}</ul>
+    </section>
+    <a class="research-link" href={sitePath('/people/')}>Meet the team →</a>
+  </div>
+</ResearchPage>

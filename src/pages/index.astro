@@ -1,80 +1,50 @@
 ---
-import HomeSider from '@components/layout/HomeSider.astro';
-import PostList from '@components/post/PostList.astro';
-import Cover from '@components/ui/cover/Cover.astro';
-import { CONTENT_PADDING, PAGINATION } from '@constants/layout';
-import { seoConfig, siteConfig } from '@constants/site-config';
-import Layout from '@layouts/Layout.astro';
-import TwoColumnLayout from '@layouts/TwoColumnLayout.astro';
-import { getHomePagePosts } from '@lib/content';
-import { toPostCardDataList } from '@lib/content/transforms';
-import type { Page } from 'astro';
-import type { BlogPost } from 'types/blog';
-import CategoryCards from '@/components/post/CategoryCards.astro';
-import Divider from '@/components/ui/divider';
-import { defaultLocale, localizedPath, t } from '@/i18n';
-
-interface Props {
-  locale?: string;
-}
-
-// Root pages render the default locale; `[lang]/` mirrors pass their locale in explicitly.
-const { locale = defaultLocale } = Astro.props;
-
-// 使用优化的单次查询获取所有首页数据
-const { highlightedPosts, stickyPosts: normalStickyPosts, regularPosts } = await getHomePagePosts(locale);
-
-// 将高亮系列文章放在置顶列表开头（转换为卡片数据）
-const stickyPosts = toPostCardDataList([...highlightedPosts, ...normalStickyPosts], locale);
-
-// 首页显示前N篇普通文章（不含系列文章）
-const { pageSize } = PAGINATION;
-const regularPostsSlice = regularPosts.slice(0, pageSize);
-const posts = toPostCardDataList(regularPostsSlice, locale);
-const totalRegularPosts = regularPosts.length;
-
-const homeUrl = localizedPath('/', locale);
-const postsBaseUrl = localizedPath('/posts', locale);
-
-const page: Page<BlogPost> = {
-  data: regularPostsSlice,
-  start: 0,
-  end: Math.min(pageSize - 1, regularPostsSlice.length - 1),
-  size: pageSize,
-  total: totalRegularPosts,
-  currentPage: 1,
-  lastPage: Math.ceil(totalRegularPosts / pageSize),
-  url: {
-    current: homeUrl,
-    prev: undefined,
-    next: totalRegularPosts > pageSize ? `${postsBaseUrl}/2` : undefined,
-    first: homeUrl,
-    last: `${postsBaseUrl}/${Math.ceil(totalRegularPosts / pageSize)}`,
-  },
-};
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import PublicationList from '@components/research-group/PublicationList.astro';
+import ResearchPage from '@components/research-group/ResearchPage.astro';
+import { siteConfig } from '@constants/site-config';
+import { campusPhotos, researchAreas } from '@lib/research-group/group';
+import { groupLead, memberUrl, university } from '@lib/research-group/people';
+import { publications } from '@lib/research-group/publications';
+import { sitePath } from '@lib/site-path';
 ---
 
-<Layout locale={locale} title={seoConfig.title}>
-  <TwoColumnLayout>
-    <Cover slot="cover" />
-    <HomeSider slot="sider" />
-    <div
-      class={`bg-gradient-start shadow-box tablet:shadow-none flex flex-col gap-4 overflow-clip ${CONTENT_PADDING.standard}`}
-    >
-      {stickyPosts.length > 0 && (
-        <>
-          <Divider>{t(locale, 'post.stickyPosts')}</Divider>
-          <PostList posts={stickyPosts} showPaginator={false} />
-        </>
-      )}
-      <Divider>{t(locale, 'post.postList')}</Divider>
-      <PostList posts={posts} page={page} showPaginator={true} baseUrl={postsBaseUrl} isHomePage={true} />
-      {!!siteConfig?.featuredCategories?.length && (
-        <>
-          <Divider className="mt-6">{t(locale, 'post.featuredCategories')}</Divider>
-          <CategoryCards />
-        </>
-      )}
+<ResearchPage>
+  <div class="research-hero">
+    <ResponsiveImage src={campusPhotos.bridge} alt="" class="research-hero-image" sizes="100vw" fetchpriority="high" />
+    <div class="research-container research-hero-copy">
+      <h1>{siteConfig.title}</h1>
+      <p>Forensic medicine research at Sichuan University.</p>
+      <a class="research-hero-link" href={sitePath('/about/')}>About the group</a>
     </div>
-  </TwoColumnLayout>
-</Layout>
+  </div>
+
+  <section class="research-areas" aria-labelledby="research-heading">
+    <div class="research-container">
+      <h2 id="research-heading">Research Areas</h2>
+      <ul>{researchAreas.map((area) => <li>{area}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="research-container research-section" aria-labelledby="latest-heading">
+    <div class="research-section-heading">
+      <h2 id="latest-heading">Latest Publications</h2>
+      <a class="research-link" href={sitePath('/publication/')}>All publications →</a>
+    </div>
+    <PublicationList entries={publications.slice(0, 5)} />
+  </section>
+
+  <section class="research-container research-section research-team-callout" aria-labelledby="team-heading">
+    <div class="research-section-heading">
+      <h2 id="team-heading">Meet the Team</h2>
+      <a class="research-link" href={sitePath('/people/')}>All members →</a>
+    </div>
+    <div class="research-profile-line research-block">
+      <ResponsiveImage src={siteConfig.avatar ?? ''} alt="" class="research-portrait" maxWidth={400} sizes="112px" loading="lazy" />
+      <div>
+        <a class="research-link" href={memberUrl(groupLead)}>{groupLead.name}</a>
+        <p class="research-muted">{groupLead.role} · {university}</p>
+      </div>
+    </div>
+  </section>
+</ResearchPage>

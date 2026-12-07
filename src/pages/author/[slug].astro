@@ -1,0 +1,51 @@
+---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import PublicationList from '@components/research-group/PublicationList.astro';
+import ResearchPage from '@components/research-group/ResearchPage.astro';
+import { siteConfig } from '@constants/site-config';
+import { groupLead, type Member, members, university } from '@lib/research-group/people';
+import { publications } from '@lib/research-group/publications';
+import { sitePath } from '@lib/site-path';
+
+export const getStaticPaths = () => members.map((member) => ({ params: { slug: member.slug }, props: { member } }));
+
+interface Props {
+  member: Member;
+}
+
+const { member } = Astro.props;
+const related = publications.filter((paper) => paper.authors.includes(member.name));
+---
+
+<ResearchPage title={member.name} description={member.biography ?? `${member.name} · ${member.role} · ${university}`}>
+  <div class="research-container research-narrow research-interior">
+    <a class="research-back research-link" href={sitePath('/people/')}>← People</a>
+    <div class="research-profile-line">
+      {member.slug === groupLead.slug && <ResponsiveImage src={siteConfig.avatar ?? ''} alt="" class="research-portrait" maxWidth={400} sizes="112px" />}
+      <div>
+        <h1>{member.name}</h1>
+        <p class="research-muted">{member.role}</p>
+        {member.universityProfile ? <a class="research-link" href={member.universityProfile}>{university} ↗</a> : <p class="research-muted">{university}</p>}
+      </div>
+    </div>
+    {member.biography && <p class="research-block">{member.biography}</p>}
+    {member.interests && (
+      <section class="research-block">
+        <h2>Research Interests</h2>
+        <ul class="research-bullets">{member.interests.map((interest) => <li>{interest}</li>)}</ul>
+      </section>
+    )}
+    {member.education && (
+      <section class="research-block">
+        <h2>Education</h2>
+        <ul class="research-bullets">{member.education.map((degree) => <li>{degree}</li>)}</ul>
+      </section>
+    )}
+    {related.length > 0 && (
+      <section class="research-block">
+        <h2>Publications</h2>
+        <PublicationList entries={related} />
+      </section>
+    )}
+  </div>
+</ResearchPage>

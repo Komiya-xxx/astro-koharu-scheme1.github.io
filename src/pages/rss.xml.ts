@@ -4,6 +4,7 @@ import { siteConfig } from '@constants/site-config';
 import { getCategoryArr, getPostSlug, getSortedPosts } from '@lib/content';
 import { encodeSlug } from '@lib/route';
 import { buildRssItemFields } from '@lib/rss-utils';
+import { sitePath } from '@lib/site-path';
 import type { APIContext } from 'astro';
 import type { BlogPost } from 'types/blog';
 import { defaultLocale } from '@/i18n';
@@ -21,7 +22,7 @@ export async function GET(context: APIContext) {
     description: siteConfig.subtitle || 'No description',
     site,
     trailingSlash: false,
-    stylesheet: '/rss/feed.xsl', // https://docs.astro.build/en/recipes/rss/#adding-a-stylesheet
+    stylesheet: sitePath('/rss/feed.xsl'),
     items: posts.slice(0, 20).map((post: BlogPost) => {
       // 获取分类数组
       const categoryArr = getCategoryArr(post.data.categories?.[0]);

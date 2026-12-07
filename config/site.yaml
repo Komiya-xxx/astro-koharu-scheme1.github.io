@@ -11,31 +11,19 @@
 # Site Basic Information
 # =============================================================================
 site:
-  title: 余弦の博客 # 网站名称
-  alternate: cosine # 网站英文名称 用于页脚、Logo、@ handle 等
-  subtitle: WA 的一声就哭了 # 网站副标题
-  name: cos # 作者名称 - 请修改为你的名字
-  description: 一个基于 Astro 的现代化博客主题 # 网站描述
-  avatar: /img/avatar.webp # 网站头像
-  showLogo: false # 是否显示图形 Logo；默认显示站点名称，启用后可替换 src/assets/svg/logo.svg
-  author: Author # 作者名称 - 请修改为你的名字
-  url: https://koharu.cosine.ren # 站点 URL 用于 RSS 和 SEO
-  defaultOgImage: /img/avatar.webp # 默认 Open Graph 图片
-  startYear: 2024 # 建站年份
-  timezone: Asia/Shanghai # 时区配置 (IANA 格式)，用于日期显示和处理
-  keywords: # SEO 关键词 (全局)
-    - 博客
-    - Astro
-    - 技术
-    - 前端
-    # 请根据你的网站内容添加关键词
-  # breadcrumbHome: 首页  # 面包屑导航中首页的显示名称（默认: '首页'）
-  # icp:                         # ICP 备案号（可自定义链接）
-  #   text: "粤ICP备xxxxxxxxxx号"
-  #   link: "https://beian.miit.gov.cn/"
-  # Enable slug transliteration (converts CJK characters to pinyin/romaji)
-  # Note: enabling this will break existing CJK URLs. Run `pnpm save-slugs` first to save old slugs into frontmatter.link
-  # enableSlugTransliteration: true
+  title: YunForensic Research Group
+  name: YunForensic Research Group
+  description: The YunForensic Research Group focuses on forensic cardiopathology and forensic microbiology.
+  avatar: /img/research-group/avatar.jpg
+  showLogo: false
+  author: YunForensic Research Group
+  url: https://lab.yunforensic.top
+  defaultOgImage: /img/research-group/campus-tower.jpg
+  timezone: Asia/Shanghai
+  keywords:
+    - forensic cardiopathology
+    - forensic microbiology
+    - Sichuan University
 
 # =============================================================================
 # Internationalization (i18n)
@@ -47,38 +35,17 @@ site:
 #   - label: 语言显示名称（如 '中文', 'English'）
 # -----------------------------------------------------------------------------
 i18n:
-  defaultLocale: zh
+  defaultLocale: en
   locales:
-    - code: zh
-      label: 中文
     - code: en
       label: English
-      # enabled: false  # 内容存在但暂时禁用（保留内容但不生成路由）
-    - code: ja
-      label: 日本語
-    - code: ko
-      label: 한국어
 
 # =============================================================================
 # Category Map
 # Maps Chinese category names to URL-friendly English slugs
 # Example: '随笔' category URL becomes /categories/life
 # =============================================================================
-categoryMap:
-  # Primary categories
-  随笔: life
-  笔记: note
-  工具: tools
-  周刊: weekly
-  # Secondary categories (for nested paths)
-  前端: front-end
-  CSS: css
-  番剧: anime
-  # Add more as needed:
-  # 书摘: reading
-  # 后端: back-end
-  # 算法: algorithm
-  # 项目: project
+categoryMap: {}
 
 # =============================================================================
 # Featured Categories (Homepage)
@@ -90,23 +57,7 @@ categoryMap:
 #   image: 封面图片路径（相对于 public 目录）
 #   description: 分类描述文字，显示在卡片上
 # -----------------------------------------------------------------------------
-featuredCategories:
-  - link: life # 对应 categoryMap 中 随笔: life
-    label: 随笔
-    image: /img/cover/2.webp
-    description: 生活记录、随想随笔
-  - link: note # 对应 categoryMap 中 笔记: note
-    label: 笔记
-    image: /img/cover/4.webp
-    description: 技术笔记、学习笔记
-  - link: note/front-end # 嵌套分类：笔记/前端
-    label: 前端
-    image: /img/cover/1.webp
-    description: 前端技术相关
-  - link: tools # 对应 categoryMap 中 工具: tools
-    label: 工具
-    image: /img/cover/11.webp
-    description: 工具使用、效率提升
+featuredCategories: []
 
 # =============================================================================
 # Featured Series
@@ -125,32 +76,7 @@ featuredCategories:
 #   highlightOnHome: 是否在首页高亮显示最新文章（可选，默认 true，显式设为 false 可禁用）
 #   links: 相关链接配置（可选）
 # -----------------------------------------------------------------------------
-featuredSeries:
-  - slug: weekly # URL 路径: /weekly
-    categoryName: 周刊 # 必须与 categoryMap 中的分类名匹配
-    label: 我的周刊 # 简短名称
-    fullName: 我的技术周刊 # 完整名称
-    description: | # 支持多行 Markdown
-      这是周刊/系列文章功能的示例配置。
-      你可以用它来发布定期更新的系列内容，如技术周刊、读书笔记系列等。
-      设置 enabled: false 可以关闭此功能。
-    cover: /img/weekly_header.webp # 系列页面头图
-    enabled: true # 启用此系列
-    icon: ri:newspaper-line # 导航图标
-    links: # 相关链接（可选）
-      github: https://github.com/your-username/your-repo # (可选) GitHub 仓库
-      rss: /rss.xml # (可选) RSS 订阅链接
-      # chrome: https://chromewebstore.google.com/detail/your-extension-id # (可选) 浏览器插件
-      # docs: https://your-docs-url # (可选) 文档链接
-  # 示例：添加第二个系列（取消注释启用）
-  # - slug: reading # URL 路径: /reading
-  #   categoryName: 书摘
-  #   label: 读书笔记
-  #   fullName: 我的读书笔记
-  #   description: 阅读记录与读后感
-  #   cover: /img/weekly_header.webp # 记得添加，我这里就是个示例
-  #   enabled: true
-  #   icon: ri:book-read-line
+featuredSeries: []
 
 # =============================================================================
 # Social Links
@@ -164,38 +90,7 @@ featuredSeries:
 # -----------------------------------------------------------------------------
 # 添加新平台：复制现有配置块，修改键名和各字段值即可
 # -----------------------------------------------------------------------------
-social:
-  github:
-    url: https://github.com/your-username # 替换为你的 GitHub 链接
-    icon: ri:github-fill # Remix Icon 的 GitHub 图标
-    color: '#191717' # (可选) 图标颜色
-  email:
-    url: mailto:your@email.com # 替换为你的邮箱，需加 mailto: 前缀
-    icon: ri:mail-line
-    color: '#55acd5'
-  rss:
-    url: /rss.xml # 站内 RSS 订阅地址
-    icon: ri:rss-line
-    color: '#ff6600'
-  # -------------------------------------------------------------------------
-  # 以下是更多可选的社交平台配置示例，取消注释并修改即可启用：
-  # -------------------------------------------------------------------------
-  # twitter:
-  #   url: https://x.com/your-handle
-  #   icon: ri:twitter-fill
-  #   color: '#4b9ae4'
-  # bilibili:
-  #   url: https://space.bilibili.com/your-id
-  #   icon: ri:bilibili-fill
-  #   color: '#da708a'
-  # zhihu:
-  #   url: https://www.zhihu.com/people/your-id
-  #   icon: ri:zhihu-fill
-  #   color: '#1e88e5'
-  # music:
-  #   url: https://music.163.com/#/user/home?id=your-id
-  #   icon: ri:netease-cloud-music-line
-  #   color: '#e60026'
+social: {}
 
 # =============================================================================
 # Friends Links
@@ -221,85 +116,7 @@ social:
 #   - description: (可选) 分组说明
 # -----------------------------------------------------------------------------
 friends:
-  groups:
-    - id: familiar
-      title: 熟人
-      description: 常有交流、彼此熟悉的朋友。
-    - id: community
-      title: 友链小伙伴
-      description: 通过博客结识、交换友链的小伙伴。
-    - id: following
-      title: 单向关注
-      description: 喜欢阅读、推荐给大家的博客。
-  intro:
-    title: 友情链接 # 页面标题
-    subtitle: 欢迎交换友链！ # 页面副标题
-    applyTitle: 申请友链 # 申请区块标题
-    applyDesc: 请在本页留言，格式如下 # 申请说明
-    exampleYaml: | # 申请格式示例，会显示在页面上
-      - site: 你的博客名称 # 站点名称
-        url: https://your-blog.com/ # 站点网址
-        owner: 你的昵称 # 昵称
-        desc: 站点简介 # 站点简介
-        image: https://your-blog.com/avatar.jpg # 头像链接
-        color: "#ffc0cb" # 主题色（可选）
-  data: # 友链列表；同组内按这里的顺序展示
-    - site: 余弦の博客
-      url: https://blog.cosine.ren
-      owner: cos
-      desc: FE / ACG / 手工 / 深色模式强迫症 / INFP / 兴趣广泛养两只猫的老宅女 / remote
-      image: https://blog.cosine.ren/img/avatar.webp
-      color: '#ed788b'
-      group: familiar
-    - site: 示例博客 A
-      url: https://example-a.com
-      owner: Alice
-      desc: 一个热爱技术的开发者
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Alice
-      color: '#BEDCFF'
-      group: familiar
-    - site: 示例博客 B
-      url: https://example-b.com
-      owner: Bob
-      desc: 分享生活与技术的小站
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Bob
-      color: '#FBC1CC'
-      group: community
-    - site: 示例博客 C
-      url: https://example-c.com
-      owner: Carol
-      desc: 记录学习与成长的地方
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Carol
-      color: '#ABDCFF'
-      group: community
-    - site: 示例博客 D
-      url: https://example-d.com
-      owner: Dave
-      desc: 喜欢折腾键盘和终端
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Dave
-      color: '#C8E6C9'
-      group: community
-    - site: 示例博客 E
-      url: https://example-e.com
-      owner: Eve
-      desc: 设计、插画与日常碎碎念
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Eve
-      color: '#E1BEE7'
-      group: following
-    - site: 示例博客 F
-      url: https://example-f.com
-      owner: Frank
-      desc: 长文写作与阅读笔记
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Frank
-      color: '#FFE0B2'
-      group: following
-    # 不写 group（或写了不存在的分组 id）的友链会归入最后的「未分组」
-    - site: 示例博客 G
-      url: https://example-g.com
-      owner: Grace
-      desc: 还没想好放在哪一组的新朋友
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Grace
-      color: '#B2EBF2'
+  data: []
 
 # =============================================================================
 # Announcements
@@ -356,9 +173,9 @@ announcements:
 # 默认封面列表 - 文章没有指定封面时将随机从列表中选择一张作为封面
 # 不设置则使用内置的 21 张默认封面 (/img/cover/1~21.webp)
 # =============================================================================
-# defaultCoverList:
-#   - /img/cover/1.webp
-#   - https://example.com/custom-cover.webp
+defaultCoverList:
+  - /img/research-group/campus-bridge.jpg
+  - /img/research-group/campus-tower.jpg
 
 
 # =============================================================================
@@ -388,8 +205,8 @@ content:
   enableCodeFullscreen: true # 代码全屏按钮
   enableLinkEmbed: true # 链接卡片预览
   enableCodePenEmbed: true # CodePen 嵌入
-  enableTweetEmbed: true # 推文嵌入
-  enableOGPreview: true # OG 预览卡片
+  enableTweetEmbed: false # 推文嵌入
+  enableOGPreview: false # OG 预览卡片
   previewCacheTime: 30 # 预览缓存时间(天)
   lazyLoadEmbeds: true # 延迟加载嵌入
   postCardImagePosition: alternating # 文章卡片封面图位置在首页的显示控制 alternating 默认交替显示 left 封面图始终在左侧 right 封面图始终在右侧
@@ -419,9 +236,9 @@ content:
 # 系统开启「减少动态效果」(prefers-reduced-motion) 时，始终按 reduced 处理
 # -----------------------------------------------------------------------------
 motion:
-  level: lively
-  heroPetals: true
-  clickBurst: true
+  level: subtle
+  heroPetals: false
+  clickBurst: false
 
 # =============================================================================
 # Moments Archive (optional)
@@ -451,7 +268,7 @@ moments:
 # 使用本地 CMS 编辑文章时也需要开启；修改后重启开发服务器或重新构建
 # =============================================================================
 editor:
-  enabled: true
+  enabled: false
 
 # =============================================================================
 # Colophon (落款)
@@ -556,7 +373,7 @@ colophon:
 postActions:
   copyMarkdown: true
   downloadMarkdown: true
-  openInEditor: everyone
+  openInEditor: off
 
 # =============================================================================
 # Navigation Routes
@@ -573,51 +390,18 @@ postActions:
 #   - Remix Icon: https://icon-sets.iconify.design/ri/
 # -----------------------------------------------------------------------------
 navigation:
-  - name: 首页 # 菜单显示名称（nameKey 不存在时的回退文本）
-    nameKey: nav.home # i18n 翻译 key
-    path: / # 链接路径
-    icon: ri:home-heart-fill # 图标
-  # - name: 书摘
-  #   path: /reading
-  - name: 周刊
-    nameKey: nav.weekly
-    path: /weekly
-    icon: ri:newspaper-line
-  # Optional explicit Moments position. When omitted, enabled Moments is inserted after Archives.
-  # - feature: moments
-  #   icon: ri:chat-smile-3-fill
-  - name: 文章 # 有子菜单时，path 可省略
-    nameKey: nav.posts
-    icon: ri:quill-pen-ai-fill
-    children: # 子菜单列表
-      - name: 分类
-        nameKey: nav.categories
-        path: /categories
-        icon: ri:grid-fill
-      - name: 标签
-        nameKey: nav.tags
-        path: /tags
-        icon: fa6-solid:tags
-      - name: 归档
-        nameKey: nav.archives
-        path: /archives
-        icon: ri:archive-2-fill
-  - name: 友链
-    nameKey: nav.friends
-    path: /friends
-    icon: ri:links-line
-  - name: 关于
-    nameKey: nav.about
+  - name: Home
+    path: /
+  - name: About
     path: /about
-    icon: fa6-regular:circle-user
-  - name: 歌单
-    nameKey: nav.music
-    path: /music
-    icon: ri:music-2-fill
-  - name: 写作室
-    path: /editor
-    localeIndependent: true
-    icon: ri:edit-box-line
+  - name: News
+    path: /post
+  - name: People
+    path: /people
+  - name: Events
+    path: /event
+  - name: Publications
+    path: /publication
 
 # =============================================================================
 # Christmas/Seasonal Features
@@ -774,13 +558,7 @@ comment:
 # -----------------------------------------------------------------------------
 analytics:
   umami:
-    enabled: true
-    id: your-umami-id
-    endpoint: https://stats.example.com
-    # statistics_display:
-    #   token: your-umami-share-token
-    #   article_page_views: true
-    #   footer_site_stats: true
+    enabled: false
 
 # =============================================================================
 # SEO Configuration
@@ -806,15 +584,8 @@ seo:
 # Christmas/Seasonal Features
 # =============================================================================
 bgm:
-  enabled: true  # (有 audio 时自动启用，显式 false 可禁用)
-  # metingApi: https://163.hyc.moe/  # Meting API 地址，默认为 https://163.hyc.moe/，推荐自部署
-  audio:
-    - title: 最爱山山
-      list:
-        - https://music.163.com/playlist?id=8676645748
-    - title: Love Vocaloid
-      list:
-        - https://music.163.com/playlist?id=8882890045
+  enabled: false
+
 
 christmas:
   enabled: false # 总开关
@@ -842,11 +613,6 @@ christmas:
 #   label: 导航显示名称（可选，默认：追番）
 #   icon: 导航图标，Iconify 格式（可选，默认：ri:bilibili-fill）
 # -----------------------------------------------------------------------------
-bangumi:
-  userId: cosine
-  # label: 追番
-  # icon: ri:bilibili-fill
-
 # =============================================================================
 # Development Tools (Dev Only)
 # 开发工具配置 - 仅在开发环境（pnpm dev）生效

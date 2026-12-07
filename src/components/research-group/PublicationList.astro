@@ -1,0 +1,25 @@
+---
+import { doiUrl, type Publication, publicationUrl } from '@lib/research-group/publications';
+
+interface Props {
+  entries: readonly Publication[];
+  showAuthors?: boolean;
+  showDoi?: boolean;
+}
+
+const { entries, showAuthors = false, showDoi = false } = Astro.props;
+---
+
+<ul class="research-records">
+  {entries.map((paper) => (
+    <li>
+      <time class="research-record-date" datetime={paper.date}>{paper.date.slice(0, 4)}</time>
+      <div>
+        <a class="research-record-title" href={publicationUrl(paper)}>{paper.title}</a>
+        {showAuthors && <p class="research-muted">{paper.authors.join(', ')}</p>}
+        <p class="research-muted">{paper.source}</p>
+      </div>
+      {showDoi && <a class="research-link research-record-doi" href={doiUrl(paper)} aria-label={`DOI for ${paper.title}`}>DOI ↗</a>}
+    </li>
+  ))}
+</ul>

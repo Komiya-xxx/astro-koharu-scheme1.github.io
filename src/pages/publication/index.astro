@@ -1,0 +1,12 @@
+---
+import PublicationList from '@components/research-group/PublicationList.astro';
+import ResearchPage from '@components/research-group/ResearchPage.astro';
+import { publications } from '@lib/research-group/publications';
+---
+
+<ResearchPage title="Publications" description="Journal publications by the YunForensic Research Group.">
+  <div class="research-container research-interior">
+    <h1>Publications</h1>
+    <div id="paper-journal"><PublicationList entries={publications} showAuthors showDoi /></div>
+  </div>
+</ResearchPage>

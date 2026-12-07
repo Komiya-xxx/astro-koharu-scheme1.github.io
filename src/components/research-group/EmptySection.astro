@@ -1,0 +1,17 @@
+---
+import ResearchPage from './ResearchPage.astro';
+
+interface Props {
+  title: string;
+  message: string;
+}
+
+const { title, message } = Astro.props;
+---
+
+<ResearchPage title={title} description={message}>
+  <div class="research-container research-interior">
+    <h1>{title}</h1>
+    <p class="research-empty">{message}</p>
+  </div>
+</ResearchPage>

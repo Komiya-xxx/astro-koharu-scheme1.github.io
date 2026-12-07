@@ -61,6 +61,7 @@ const editorConfig = normalizeEditorConfig(yamlConfig.editor);
 const env = loadEnv(process.env.NODE_ENV || 'production', process.cwd(), '');
 const { ANALYZE } = env;
 const isAnalyze = ANALYZE === 'true';
+const pagesBase = (env.PAGES_BASE_PATH || '').replace(/\/$/, '');
 // Get robots.txt config from YAML
 const robotsConfig = yamlConfig.seo?.robots;
 
@@ -263,8 +264,12 @@ if (contentConfig.enhanceCodeBlock) shikiTransformers.push(collapsibleCodeTransf
 
 // https://astro.build/config
 export default defineConfig({
-  site: yamlConfig.site.url,
+  site: env.PAGES_SITE_ORIGIN || yamlConfig.site.url,
+  base: pagesBase || '/',
   output: 'static',
+  redirects: {
+    '/publication-type/paper-journal': `${pagesBase}/publication/`,
+  },
   compressHTML: true,
   markdown: {
     processor: unified({

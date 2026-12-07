@@ -1,0 +1,33 @@
+---
+import Footer from '@components/layout/Footer.astro';
+import { siteConfig } from '@constants/site-config';
+import Layout from '@layouts/Layout.astro';
+import './research-page.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  publication?: boolean;
+  notFound?: boolean;
+}
+
+const { title, description, publication = false, notFound = false } = Astro.props;
+---
+
+<Layout
+  title={title ? `${title} | ${siteConfig.title}` : siteConfig.title}
+  description={description}
+  heroImage={null}
+  openGraph={publication ? { type: 'article' } : undefined}
+  articleTools={false}
+  floatingTools={false}
+  robots={notFound ? 'noindex, follow' : undefined}
+  rssFeeds={[]}
+>
+  <div class="research-page">
+    <article class="research-page-content" data-pagefind-body={notFound ? undefined : ''} data-pagefind-ignore={notFound ? 'all' : undefined}>
+      <slot />
+    </article>
+    <Footer showSiteStats={false} />
+  </div>
+</Layout>

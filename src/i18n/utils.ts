@@ -5,6 +5,7 @@
  * Designed as pure functions for testability and SSR compatibility.
  */
 
+import { sitePath, withoutSiteBase } from '@lib/site-path';
 import { defaultLocale, isLocaleSupported } from './config';
 import { translations } from './translations';
 import { uiStrings as defaultStrings } from './translations/zh';
@@ -87,7 +88,7 @@ function tryTranslate(locale: Locale, key: string, params?: TranslationParams): 
  * ```
  */
 export function getLocaleFromUrl(pathname: string): Locale {
-  const segments = pathname.split('/').filter(Boolean);
+  const segments = withoutSiteBase(pathname).split('/').filter(Boolean);
   const firstSegment = segments[0];
 
   if (firstSegment && firstSegment !== defaultLocale && isLocaleSupported(firstSegment)) {
@@ -112,13 +113,13 @@ export function getLocaleFromUrl(pathname: string): Locale {
  */
 export function localizedPath(path: string, locale: Locale = defaultLocale): string {
   // Ensure path starts with /
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const normalizedPath = withoutSiteBase(path.startsWith('/') ? path : `/${path}`);
 
   if (locale === defaultLocale) {
-    return normalizedPath;
+    return sitePath(normalizedPath);
   }
 
-  return `/${locale}${normalizedPath}`;
+  return sitePath(`/${locale}${normalizedPath}`);
 }
 
 /**
@@ -132,7 +133,8 @@ export function localizedPath(path: string, locale: Locale = defaultLocale): str
  * ```
  */
 export function stripLocaleFromPath(pathname: string): string {
-  const segments = pathname.split('/').filter(Boolean);
+  const path = withoutSiteBase(pathname);
+  const segments = path.split('/').filter(Boolean);
   const firstSegment = segments[0];
 
   if (firstSegment && firstSegment !== defaultLocale && isLocaleSupported(firstSegment)) {
@@ -140,7 +142,7 @@ export function stripLocaleFromPath(pathname: string): string {
     return rest ? `/${rest}` : '/';
   }
 
-  return pathname;
+  return path;
 }
 
 /**

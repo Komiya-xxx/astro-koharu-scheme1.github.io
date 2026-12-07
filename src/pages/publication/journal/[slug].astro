@@ -1,0 +1,36 @@
+---
+import ResearchPage from '@components/research-group/ResearchPage.astro';
+import { membersByName, memberUrl } from '@lib/research-group/people';
+import { doiUrl, type Publication, publications } from '@lib/research-group/publications';
+import { sitePath } from '@lib/site-path';
+
+export const getStaticPaths = () => publications.map((paper) => ({ params: { slug: paper.slug }, props: { paper } }));
+
+interface Props {
+  paper: Publication;
+}
+
+const { paper } = Astro.props;
+const date = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(paper.date));
+---
+
+<ResearchPage title={paper.title} description={paper.summary} publication>
+  <div class="research-container research-narrow research-interior research-publication">
+    <a class="research-back research-link" href={sitePath('/publication/')}>← Publications</a>
+    <div class="research-flow">
+      <h1>{paper.title}</h1>
+      <p>
+        {paper.authors.map((name, index) => {
+          const member = membersByName.get(name);
+          return <>{index > 0 && ', '}{member ? <a class="research-link" href={memberUrl(member)}>{name}</a> : name}</>;
+        })}
+      </p>
+      <p class="research-muted"><time datetime={paper.date}>{date}</time> · {paper.source}</p>
+      <a class="research-link" href={doiUrl(paper)}>DOI {paper.doi} ↗</a>
+    </div>
+    <section class="research-block">
+      <h2>Abstract Summary</h2>
+      <p>{paper.summary}</p>
+    </section>
+  </div>
+</ResearchPage>

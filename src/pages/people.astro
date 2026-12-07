@@ -1,0 +1,32 @@
+---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import ResearchPage from '@components/research-group/ResearchPage.astro';
+import { siteConfig } from '@constants/site-config';
+import { campusPhotos } from '@lib/research-group/group';
+import { groupLead, memberGroups, members, memberUrl } from '@lib/research-group/people';
+---
+
+<ResearchPage title="People" description="Researchers, graduate students, and alumni of the YunForensic Research Group.">
+  <div class="research-container research-interior research-people-grid">
+    <div>
+      <h1>Meet the Team</h1>
+      {memberGroups.map((group) => (
+        <section class="research-block">
+          <h2>{group}</h2>
+          <ul class="research-roster">
+            {members.filter((member) => member.group === group).map((member) => (
+              <li class="research-profile-line">
+                {member.slug === groupLead.slug && <ResponsiveImage src={siteConfig.avatar ?? ''} alt="" class="research-portrait" maxWidth={400} sizes="112px" />}
+                <div>
+                  <a class="research-link" href={memberUrl(member)}>{member.name}</a>
+                  <p class="research-muted">{member.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <ResponsiveImage src={campusPhotos.rooftops} alt="Traditional campus rooftops and a red clock tower" class="research-photo" sizes="(max-width: 600px) 95vw, 380px" />
+  </div>
+</ResearchPage>

@@ -15,6 +15,7 @@ interface Props extends PageMetaProps {
   siderType?: HomeSiderType;
   /** Text-only indexes can skip article fullscreen viewers; media pages keep the default. */
   articleTools?: boolean;
+  floatingTools?: boolean;
   post?: BlogPost;
 }
 
@@ -37,6 +38,7 @@ const {
   locale = getLocaleFromUrl(Astro.url.pathname),
   siderType,
   articleTools = true,
+  floatingTools = true,
   post,
   ...metaProps
 } = Astro.props;
@@ -44,7 +46,7 @@ const {
 const meta: PageMeta = { ...metaProps, locale, title, description, coverImage: post?.data.cover };
 
 // Detect if current page is a post page for mobile header (locale-prefix safe)
-const isPostPage = stripLocaleFromPath(Astro.url.pathname).startsWith('/post/');
+const isPostPage = !!post && stripLocaleFromPath(Astro.url.pathname).startsWith('/post/');
 ---
 
 <!doctype html>
@@ -63,7 +65,7 @@ const isPostPage = stripLocaleFromPath(Astro.url.pathname).startsWith('/post/');
     <slot name="head" />
   </head>
   <body>
-    <AppShell articleTools={articleTools} post={post} siderType={siderType} isPostPage={isPostPage}>
+    <AppShell articleTools={articleTools} floatingTools={floatingTools} post={post} siderType={siderType} isPostPage={isPostPage}>
       <slot />
     </AppShell>
   </body>

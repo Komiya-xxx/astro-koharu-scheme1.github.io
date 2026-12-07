@@ -9,6 +9,7 @@ interface Props {
   siderType?: HomeSiderType;
   isPostPage: boolean;
   articleTools?: boolean;
+  floatingTools?: boolean;
 }
 
 import AnnouncementProvider from '@components/announcement/AnnouncementProvider.astro';
@@ -25,7 +26,7 @@ import SettingsPanel from '@components/settings/SettingsPanel';
 import { Toaster } from '@components/ui/sonner';
 import { bgmConfig } from '@constants/site-config';
 
-const { post, siderType, isPostPage, articleTools = true } = Astro.props;
+const { post, siderType, isPostPage, articleTools = true, floatingTools = true } = Astro.props;
 ---
 
 <ChristmasEffects transition:persist="christmas-snowfall" />
@@ -39,8 +40,8 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
       <GlobalBGMPlayer client:panel="bgm" audioGroups={bgmConfig.audio} metingApi={bgmConfig.metingApi} />
     </div>
   )}
-  <FloatingGroup client:only="react" />
-  <SettingsPanel client:idle />
+  {floatingTools && <FloatingGroup client:only="react" />}
+  {floatingTools && <SettingsPanel client:idle />}
   <MobileDrawer type={siderType} post={post} />
   <SearchDialog client:idle />
   <SearchPortal />
