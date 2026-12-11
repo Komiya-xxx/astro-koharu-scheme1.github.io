@@ -17,6 +17,10 @@ export const portraitHeroTransform = {
 };
 export const defaultHeroSrcset = `/img/site_header_800.webp 800w, ${defaultHeroImage} 1024w`;
 
+export function hasResponsiveImage(src: string): boolean {
+  return Object.hasOwn(images, `/public${src}`);
+}
+
 export async function resolveResponsiveImage(src: string, maxWidth = 1600) {
   const image = await images[`/public${src}`]?.();
   if (!image) return undefined;

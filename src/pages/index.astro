@@ -1,22 +1,21 @@
 ---
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import HomeCards from '@components/research-group/HomeCards.astro';
 import PublicationList from '@components/research-group/PublicationList.astro';
 import ResearchPage from '@components/research-group/ResearchPage.astro';
 import { siteConfig } from '@constants/site-config';
-import { campusPhotos, researchAreas } from '@lib/research-group/group';
+import { researchAreas } from '@lib/research-group/group';
 import { groupLead, memberUrl, university } from '@lib/research-group/people';
 import { publications } from '@lib/research-group/publications';
 import { sitePath } from '@lib/site-path';
 ---
 
 <ResearchPage>
-  <div class="research-hero">
-    <ResponsiveImage src={campusPhotos.bridge} alt="" class="research-hero-image" sizes="100vw" fetchpriority="high" />
-    <div class="research-container research-hero-copy">
-      <h1>{siteConfig.title}</h1>
-      <p>Forensic medicine research at Sichuan University.</p>
-      <a class="research-hero-link" href={sitePath('/about/')}>About the group</a>
-    </div>
+  <div class="research-container research-hero">
+    <h1>{siteConfig.title}</h1>
+    <p>Forensic medicine research at Sichuan University.</p>
+    <a class="research-hero-link" href={sitePath('/about/')}>About the group</a>
+    <HomeCards />
   </div>
 
   <section class="research-areas" aria-labelledby="research-heading">

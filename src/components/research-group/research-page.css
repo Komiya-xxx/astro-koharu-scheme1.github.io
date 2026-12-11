@@ -109,59 +109,26 @@ body:has(.research-page) #mobile-menu-container :is(button, svg) {
 }
 
 .research-hero {
-  --research-hero-shade: 53 20 19;
-  position: relative;
-  display: grid;
-  min-height: clamp(28rem, 59vw, 39rem);
-  align-items: end;
-  isolation: isolate;
-  background: rgb(var(--research-hero-shade));
-  color: #fff;
-}
-
-.research-hero-image {
-  position: absolute;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 48% 55%;
-}
-
-.research-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(var(--research-hero-shade) / 0.88), rgb(var(--research-hero-shade) / 0.18));
-  content: "";
-}
-
-.research-hero-copy {
-  padding-block: 6.5rem 4.25rem;
-}
-
-.research-hero h1 {
-  max-width: 15ch;
-  font-size: clamp(3rem, 6.8vw, 6rem);
+  padding-block: clamp(5rem, 8vw, 7rem) clamp(2.25rem, 4vw, 3.5rem);
 }
 
 .research-hero p {
-  max-width: 38rem;
-  margin-block: 1.25rem 1.6rem;
+  margin-block: 0.8rem 1.25rem;
+  color: var(--research-muted);
   font-size: 1.125rem;
 }
 
 .research-hero-link {
   display: inline-block;
+  border: 1px solid currentColor;
   border-radius: 0.25rem;
-  background: var(--research-light-paper);
-  color: var(--research-brand);
+  color: var(--research-accent);
   padding: 0.65rem 1rem;
   font-weight: 680;
 }
 
 .research-hero-link:hover {
-  background: var(--research-light-panel);
+  background: var(--research-panel);
 }
 
 .research-areas {
@@ -327,18 +294,6 @@ body:has(.research-page) #mobile-menu-container :is(button, svg) {
 @media (width <= 600px) {
   .research-container {
     width: calc(100% - 2rem);
-  }
-
-  .research-hero-copy {
-    padding-block-end: 2.5rem;
-  }
-
-  .research-hero::before {
-    background: linear-gradient(0deg, rgb(var(--research-hero-shade) / 0.92), rgb(var(--research-hero-shade) / 0.16));
-  }
-
-  .research-hero-image {
-    object-position: 45% center;
   }
 
   .research-people-grid {
