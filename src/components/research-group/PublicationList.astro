@@ -1,25 +1,113 @@
 ---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { doiUrl, type Publication, publicationUrl } from '@lib/research-group/publications';
+import { sitePath } from '@lib/site-path';
+
+interface PublicationThumbnail {
+  src: string;
+  alt: string;
+  credit: string;
+  source: string;
+  rights: string;
+  license?: string;
+  preserveOriginal?: boolean;
+}
 
 interface Props {
   entries: readonly Publication[];
   showAuthors?: boolean;
   showDoi?: boolean;
+  thumbnails?: Readonly<Record<string, PublicationThumbnail | undefined>>;
 }
 
-const { entries, showAuthors = false, showDoi = false } = Astro.props;
+const { entries, showAuthors = false, showDoi = false, thumbnails } = Astro.props;
 ---
 
 <ul class="research-records">
-  {entries.map((paper) => (
-    <li>
-      <time class="research-record-date" datetime={paper.date}>{paper.date.slice(0, 4)}</time>
-      <div>
-        <a class="research-record-title" href={publicationUrl(paper)}>{paper.title}</a>
-        {showAuthors && <p class="research-muted">{paper.authors.join(', ')}</p>}
-        <p class="research-muted">{paper.source}</p>
-      </div>
-      {showDoi && <a class="research-link research-record-doi" href={doiUrl(paper)} aria-label={`DOI for ${paper.title}`}>DOI ↗</a>}
-    </li>
-  ))}
+  {entries.map((paper) => {
+    const figure = thumbnails?.[paper.slug];
+    return (
+      <li class:list={{ 'record-with-figure': figure }}>
+        {figure ? (
+          <figure class="record-figure">
+            <a href={figure.source} aria-label={`Figure source for ${paper.title}`}>
+              {figure.preserveOriginal ? (
+                <img src={sitePath(figure.src)} alt={figure.alt} class="record-figure-image" loading="lazy" decoding="async" />
+              ) : (
+                <ResponsiveImage src={figure.src} alt={figure.alt} class="record-figure-image" maxWidth={420} sizes="(max-width: 600px) 86px, 128px" loading="lazy" decoding="async" />
+              )}
+            </a>
+            <figcaption class="research-muted">
+              {figure.credit} &middot; {figure.license ? <a href={figure.license}>{figure.rights}</a> : figure.rights}
+            </figcaption>
+          </figure>
+        ) : (
+          <time class="research-record-date" datetime={paper.date}>{paper.date.slice(0, 4)}</time>
+        )}
+        <div>
+          <a class="research-record-title" href={publicationUrl(paper)}>{paper.title}</a>
+          {showAuthors && <p class="research-muted">{paper.authors.join(', ')}</p>}
+          <p class="research-muted">
+            {figure && <><time datetime={paper.date}>{paper.date.slice(0, 4)}</time> &middot; </>}{paper.source}
+          </p>
+        </div>
+        {showDoi && <a class="research-link research-record-doi" href={doiUrl(paper)} aria-label={`DOI for ${paper.title}`}>DOI &#8599;</a>}
+      </li>
+    );
+  })}
 </ul>
+
+<style>
+  .research-records > .record-with-figure {
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .record-figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .record-figure > a {
+    display: block;
+    border: 1px solid var(--research-line);
+    border-radius: 0.3rem;
+    background: white;
+    overflow: hidden;
+  }
+
+  .record-figure > a:is(:hover, :focus-visible) {
+    border-color: var(--research-accent);
+  }
+
+  .record-figure a:focus-visible {
+    outline: 2px solid var(--research-accent);
+    outline-offset: 2px;
+  }
+
+  .record-figure :global(.record-figure-image) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    margin: 0;
+  }
+
+  .record-figure figcaption {
+    margin-block-start: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .record-figure figcaption a {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+
+  @media (width <= 600px) {
+    .research-records > .record-with-figure {
+      grid-template-columns: clamp(4rem, 22vw, 5.4rem) minmax(0, 1fr);
+    }
+  }
+</style>

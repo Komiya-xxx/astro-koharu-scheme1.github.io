@@ -1,0 +1,42 @@
+{
+  "fmicb2026": {
+    "src": "/img/research-group/publication-thumbnails/fmicb2026.webp",
+    "alt": "Charts of gut microbial diversity across samples from the giant panda study.",
+    "credit": "Wu et al. (2026), Fig. 1 (resized)",
+    "source": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2026.1737792/full#F1",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "gb2025": {
+    "src": "/img/research-group/publication-thumbnails/gb2025.png",
+    "alt": "Graphical abstract summarizing ancient East Asian population history and adaptation.",
+    "credit": "He et al. (2025), graphical abstract",
+    "source": "https://link.springer.com/article/10.1186/s13059-025-03859-1",
+    "rights": "CC BY-NC-ND 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "preserveOriginal": true
+  },
+  "jgg2024": {
+    "src": "/img/research-group/publication-thumbnails/jgg2024.webp",
+    "alt": "Overview figure from the study of genetic variation in Tibeto-Burman-speaking populations.",
+    "credit": "Sun et al. (2024), Fig. 1 (resized)",
+    "source": "https://www.sciencedirect.com/science/article/pii/S1673852723002102",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "ijms2025": {
+    "src": "/img/research-group/home-cards/coronary-artery-pathology.png",
+    "alt": "Coronary artery specimens, histology and a chart of risk-factor associations",
+    "credit": "He et al. (2025), Fig. 1",
+    "source": "https://www.mdpi.com/1422-0067/26/8/3470",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "fsi2024": {
+    "src": "/img/research-group/home-cards/diatom-electron-micrograph.jpg",
+    "alt": "Scanning electron micrograph with a red outlined region and a 50-micrometer scale bar",
+    "credit": "Wu et al. (2024), Fig. 3",
+    "source": "https://doi.org/10.1016/j.forsciint.2024.111939",
+    "rights": "Used with permission"
+  }
+}

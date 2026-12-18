@@ -8,6 +8,7 @@ import { siteConfig } from '@constants/site-config';
 import { groupLead, memberUrl, university } from '@lib/research-group/people';
 import { publications } from '@lib/research-group/publications';
 import { sitePath } from '@lib/site-path';
+import publicationThumbnails from '../../config/publication-thumbnails.json';
 ---
 
 <ResearchPage>
@@ -23,6 +24,14 @@ import { sitePath } from '@lib/site-path';
     </div>
   </HomeCards>
 
+  <div class="publications-jump-anchor">
+    <a class="publications-jump" href="#latest-heading" aria-label="More publications" title="More publications">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M12 4v15m-5-5 5 5 5-5" />
+      </svg>
+    </a>
+  </div>
+
   <ResearchAreas />
 
   <section class="research-container research-section" aria-labelledby="latest-heading">
@@ -30,7 +39,7 @@ import { sitePath } from '@lib/site-path';
       <h2 id="latest-heading">Latest Publications</h2>
       <a class="research-link" href={sitePath('/publication/')}>All publications →</a>
     </div>
-    <PublicationList entries={publications.slice(0, 5)} />
+    <PublicationList entries={publications.slice(0, 5)} thumbnails={publicationThumbnails} />
   </section>
 
   <section class="research-container research-section research-team-callout" aria-labelledby="team-heading">
@@ -47,3 +56,47 @@ import { sitePath } from '@lib/site-path';
     </div>
   </section>
 </ResearchPage>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.publications-jump):not(.motion-off)) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .publications-jump-anchor {
+    position: relative;
+    block-size: 0;
+  }
+
+  .publications-jump {
+    position: absolute;
+    z-index: 1;
+    top: -0.25rem;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--research-line);
+    border-radius: 50%;
+    background: var(--research-paper);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+    color: var(--research-muted);
+  }
+
+  .publications-jump:is(:hover, :focus-visible) {
+    border-color: var(--research-accent);
+    color: var(--research-accent);
+  }
+
+  .publications-jump:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  #latest-heading {
+    scroll-margin-block-start: 5rem;
+  }
+</style>

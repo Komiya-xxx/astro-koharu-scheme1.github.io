@@ -84,7 +84,11 @@ async function checkHomeCards(page, columns) {
 }
 
 async function checkCardHover(page) {
-  const [first, second] = await page.getByRole('region', { name: 'Highlighted Papers' }).getByRole('list').locator('.home-card:is(button, a)').all();
+  const [first, second] = await page
+    .getByRole('region', { name: 'Highlighted Papers' })
+    .getByRole('list')
+    .locator('.home-card:is(button, a)')
+    .all();
   const width = (card) => card.evaluate((element) => element.getBoundingClientRect().width);
   const preview = first.locator('.home-card-media');
   const initialWidth = await width(preview);
@@ -152,6 +156,52 @@ async function checkTopics(page, touch = false) {
   await expect(heartText).toBeHidden();
 }
 
+async function checkPublicationsJump(page, useKeyboard = false) {
+  const link = page.getByRole('link', { name: 'More publications', exact: true });
+  await expect(link).toHaveAttribute('href', '#latest-heading');
+  const geometry = await link.evaluate((element) => {
+    const anchor = element.parentElement.getBoundingClientRect();
+    const cards = document.querySelector('.home-cover').getBoundingClientRect();
+    const areas = document.querySelector('.research-areas').getBoundingClientRect();
+    const arrow = element.getBoundingClientRect();
+    return {
+      gap: areas.top - cards.bottom,
+      anchorHeight: anchor.height,
+      hitSize: Math.min(arrow.width, arrow.height),
+    };
+  });
+  expect(geometry.gap).toBeCloseTo(0, 1);
+  expect(geometry.anchorHeight).toBe(0);
+  expect(geometry.hitSize).toBeGreaterThanOrEqual(44);
+  if (useKeyboard) {
+    await link.focus();
+    await page.keyboard.press('Enter');
+  } else {
+    await link.tap();
+  }
+  await expect(page).toHaveURL(/#latest-heading$/);
+  const heading = page.getByRole('heading', { name: 'Latest Publications', exact: true });
+  await expect(heading).toBeInViewport();
+  await expect
+    .poll(() =>
+      heading.evaluate((element) => {
+        const header = document.querySelector('#site-header');
+        return element.getBoundingClientRect().top - (header?.getBoundingClientRect().bottom ?? 0);
+      }),
+    )
+    .toBeGreaterThanOrEqual(0);
+}
+
+async function checkPublicationThumbnails(page) {
+  const images = page.locator('.research-records .record-figure img');
+  await expect(images).toHaveCount(5);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0)).toBe(true);
+    expect(await image.getAttribute('alt')).toBeTruthy();
+  }
+}
+
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const desktop = await browser.newContext({
@@ -192,12 +242,15 @@ try {
   await checkTopics(page);
   await capture(page, 'research-home-desktop');
   await checkCardHover(page);
+  await checkPublicationsJump(page, true);
+  await checkPublicationThumbnails(page);
   await page.goto(`${origin}/`);
 
   const header = page.locator('#site-header');
   await header.getByRole('link', { name: 'Publications', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Publications', exact: true })).toBeVisible();
   await expect(page.locator('.research-record-title')).toHaveCount(9);
+  await expect(page.locator('.research-records .record-figure')).toHaveCount(0);
   await page
     .getByRole('link', { name: /Intestinal microbiome gone native/, exact: false })
     .first()
@@ -243,6 +296,8 @@ try {
   expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phone.viewportSize().width);
   await capture(phone, 'research-home-mobile');
   await checkTopics(phone, true);
+  await checkPublicationsJump(phone);
+  await checkPublicationThumbnails(phone);
   await phone.evaluate(() => window.scrollTo(0, 0));
   await phone.getByRole('button', { name: 'Open menu' }).click();
   const drawer = phone.getByRole('dialog', { name: 'Navigation menu' });
