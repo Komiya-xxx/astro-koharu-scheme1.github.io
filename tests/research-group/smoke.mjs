@@ -37,7 +37,7 @@ function watchErrors(page) {
 }
 
 async function checkHomeCards(page, columns) {
-  const cards = page.getByRole('list', { name: 'Homepage cards' }).getByRole('listitem');
+  const cards = page.getByRole('region', { name: 'Highlighted Papers' }).getByRole('list').getByRole('listitem');
   await expect(cards).toHaveCount(homeCards.length);
   const firstRowCount = await cards.evaluateAll((items) => {
     const tops = items.map((item) => item.getBoundingClientRect().top);
@@ -49,11 +49,23 @@ async function checkHomeCards(page, columns) {
     const item = cards.nth(index);
     if (card.title && card.href) {
       const href = card.href.startsWith('/') ? new URL(origin).pathname.replace(/\/$/, '') + card.href : card.href;
-      await expect(item.getByRole('link', { name: card.title, exact: true })).toHaveAttribute('href', href);
+      if (card.publicationSlug) {
+        const trigger = item.getByRole('button', { name: card.title, exact: true });
+        await expect(trigger.getByText('Click for details', { exact: false })).toBeVisible();
+        await trigger.click();
+        const details = page.getByRole('dialog');
+        await expect(details.getByRole('heading', { level: 3 })).toBeVisible();
+        await expect(details.getByRole('link', { name: /Read paper/ })).toHaveAttribute('href', href);
+        await details.getByRole('button', { name: 'Close paper details' }).click();
+        await expect(details).toBeHidden();
+        await expect(trigger).toBeFocused();
+      } else {
+        await expect(item.getByRole('link', { name: card.title, exact: true })).toHaveAttribute('href', href);
+      }
     }
-    if (card.credit) await expect(item.getByText(card.credit, { exact: true })).toBeVisible();
+    if (card.credit) await expect(item.locator('.home-card-credit')).toHaveText(card.credit);
     if (card.image) {
-      const image = item.locator('img');
+      const image = item.locator('.home-card-media img');
       await expect(image).toBeVisible();
       await expect.poll(() => image.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
       await expect(image).toHaveCSS('object-fit', 'contain');
@@ -72,21 +84,22 @@ async function checkHomeCards(page, columns) {
 }
 
 async function checkCardHover(page) {
-  const [first, second] = await page.getByRole('list', { name: 'Homepage cards' }).getByRole('link').all();
+  const [first, second] = await page.getByRole('region', { name: 'Highlighted Papers' }).getByRole('list').locator('.home-card:is(button, a)').all();
   const width = (card) => card.evaluate((element) => element.getBoundingClientRect().width);
-  const initialWidth = await width(first);
+  const preview = first.locator('.home-card-media');
+  const initialWidth = await width(preview);
   const adjacentWidth = await width(second);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await first.hover();
-  await expect.poll(() => width(first)).toBeGreaterThan(initialWidth * 1.02);
+  await expect.poll(() => width(preview)).toBeGreaterThan(initialWidth * 1.02);
   expect(await width(second)).toBe(adjacentWidth);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 
   await page.mouse.move(1, 1);
-  await expect(first).toHaveCSS('transform', 'none');
+  await expect(preview).toHaveCSS('transform', 'none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await first.hover();
-  await expect(first).toHaveCSS('transform', 'none');
+  await expect(preview).toHaveCSS('transform', 'none');
   await expect(first).toHaveCSS('border-top-color', 'rgb(180, 16, 10)');
   await page.mouse.move(1, 1);
 
@@ -94,10 +107,49 @@ async function checkCardHover(page) {
   await page.keyboard.press('Tab');
   await expect(second).toBeFocused();
   await expect(second).toHaveCSS('outline-style', 'solid');
-  const href = await second.getAttribute('href');
-  await page.route(href, (route) => route.fulfill({ body: 'Paper destination' }), { times: 1 });
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(href);
+  const details = page.getByRole('dialog');
+  await expect(details).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(details).toBeHidden();
+  await expect(second).toBeFocused();
+}
+
+async function checkTopics(page, touch = false) {
+  const topics = page.getByRole('region', { name: 'Research Areas' });
+  const heart = topics.locator('summary').filter({ hasText: 'Forensic Cardiopathology' });
+  const microbes = topics.locator('summary').filter({ hasText: 'Forensic Microbiology' });
+  const heartText = topics.getByText(/241 matched pairs/);
+  const microbeText = topics.getByText(/55 samples from 18 cases/);
+  await expect(heartText).toBeHidden();
+  await expect(microbeText).toBeHidden();
+
+  if (touch) {
+    await heart.tap();
+    await expect(heartText).toBeVisible();
+    await microbes.tap();
+    await expect(heartText).toBeHidden();
+    await expect(microbeText).toBeVisible();
+    await microbes.tap();
+    await expect(microbeText).toBeHidden();
+    return;
+  }
+
+  await heart.hover();
+  await expect(heartText).toBeVisible();
+  await heartText.hover();
+  await expect(heartText).toBeVisible();
+  await microbes.hover();
+  await expect(heartText).toBeHidden();
+  await expect(microbeText).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(microbeText).toBeHidden();
+  await page.mouse.move(1, 1);
+  await heart.focus();
+  await page.keyboard.press('Enter');
+  await expect(heartText).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(heartText).toBeHidden();
 }
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -137,6 +189,7 @@ try {
   await expect(page.getByRole('heading', { name: 'YunForensic Research Group' })).toBeVisible();
   await expect(page.locator('.research-records li')).toHaveCount(5);
   await checkHomeCards(page, 4);
+  await checkTopics(page);
   await capture(page, 'research-home-desktop');
   await checkCardHover(page);
   await page.goto(`${origin}/`);
@@ -189,6 +242,8 @@ try {
   await checkHomeCards(phone, 2);
   expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phone.viewportSize().width);
   await capture(phone, 'research-home-mobile');
+  await checkTopics(phone, true);
+  await phone.evaluate(() => window.scrollTo(0, 0));
   await phone.getByRole('button', { name: 'Open menu' }).click();
   const drawer = phone.getByRole('dialog', { name: 'Navigation menu' });
   await expect(drawer.getByRole('link', { name: 'Libing Yun' })).toBeVisible();
@@ -206,10 +261,14 @@ try {
   await expect(phone.getByText('No events are listed at the moment.')).toBeVisible();
   expect(mobileErrors).toEqual([]);
   await phone.goto(`${origin}/`);
-  const paperCard = phone.getByRole('list', { name: 'Homepage cards' }).getByRole('link').first();
-  const href = await paperCard.getAttribute('href');
-  await phone.route(href, (route) => route.fulfill({ body: 'Paper destination' }), { times: 1 });
+  const paperCard = phone.getByRole('region', { name: 'Highlighted Papers' }).getByRole('button').first();
   await paperCard.tap();
+  const paperDialog = phone.getByRole('dialog');
+  await expect(paperDialog).toBeVisible();
+  const readPaper = paperDialog.getByRole('link', { name: /Read paper/ });
+  const href = await readPaper.getAttribute('href');
+  await phone.route(href, (route) => route.fulfill({ body: 'Paper destination' }), { times: 1 });
+  await readPaper.tap();
   await expect(phone).toHaveURL(href);
   await mobile.close();
   console.log('PASS 25 public URLs, 6 retired URLs, journal redirect, and desktop and mobile homepage cards');

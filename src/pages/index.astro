@@ -2,28 +2,28 @@
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import HomeCards from '@components/research-group/HomeCards.astro';
 import PublicationList from '@components/research-group/PublicationList.astro';
+import ResearchAreas from '@components/research-group/ResearchAreas.astro';
 import ResearchPage from '@components/research-group/ResearchPage.astro';
 import { siteConfig } from '@constants/site-config';
-import { researchAreas } from '@lib/research-group/group';
 import { groupLead, memberUrl, university } from '@lib/research-group/people';
 import { publications } from '@lib/research-group/publications';
 import { sitePath } from '@lib/site-path';
 ---
 
 <ResearchPage>
-  <div class="research-container research-hero">
-    <h1>{siteConfig.title}</h1>
-    <p>Forensic medicine research at Sichuan University.</p>
-    <a class="research-hero-link" href={sitePath('/about/')}>About the group</a>
-    <HomeCards />
-  </div>
-
-  <section class="research-areas" aria-labelledby="research-heading">
-    <div class="research-container">
-      <h2 id="research-heading">Research Areas</h2>
-      <ul>{researchAreas.map((area) => <li>{area}</li>)}</ul>
+  <HomeCards>
+    <div class="research-container research-hero-copy">
+      <div>
+        <h1>{siteConfig.title}</h1>
+        <div class="research-hero-deck">
+          <p>Forensic medicine research at Sichuan University.</p>
+          <a class="research-hero-link" href={sitePath('/about/')}>About the group <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
     </div>
-  </section>
+  </HomeCards>
+
+  <ResearchAreas />
 
   <section class="research-container research-section" aria-labelledby="latest-heading">
     <div class="research-section-heading">

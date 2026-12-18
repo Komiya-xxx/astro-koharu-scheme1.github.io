@@ -4,27 +4,31 @@
     "image": "coronary-artery-pathology.png",
     "alt": "Coronary artery specimens, histology and a chart of risk-factor associations",
     "credit": "He et al. (2025), Fig. 1 · CC BY 4.0",
-    "href": "https://www.mdpi.com/1422-0067/26/8/3470"
+    "href": "https://www.mdpi.com/1422-0067/26/8/3470",
+    "publicationSlug": "ijms2025"
   },
   {
     "title": "Cardiac microRNAs",
     "image": "cardiac-microrna.png",
     "alt": "Three ROC curves for cardiac microRNAs",
     "credit": "Li et al. (2022), Fig. 2 · CC BY",
-    "href": "https://www.frontiersin.org/journals/cardiovascular-medicine/articles/10.3389/fcvm.2022.944317/full"
+    "href": "https://www.frontiersin.org/journals/cardiovascular-medicine/articles/10.3389/fcvm.2022.944317/full",
+    "publicationSlug": "fcvm2022"
   },
   {
     "title": "Diatom Analysis",
     "image": "diatom-electron-micrograph.jpg",
     "alt": "Scanning electron micrograph with a red outlined region and a 50-micrometer scale bar",
     "credit": "Wu et al. (2024), Fig. 3 · Used with permission",
-    "href": "https://doi.org/10.1016/j.forsciint.2024.111939"
+    "href": "https://doi.org/10.1016/j.forsciint.2024.111939",
+    "publicationSlug": "fsi2024"
   },
   {
     "title": "Out-of-Hospital Mortality",
     "image": "out-of-hospital-mortality.png",
     "alt": "Daily registered out-of-hospital deaths over time, with dotted lines marking the study phases",
     "credit": "Li et al. (2022), Suppl. Fig. 1 · CC BY-NC-ND 4.0",
-    "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9746776/"
+    "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9746776/",
+    "publicationSlug": "cmj2022"
   }
 ]

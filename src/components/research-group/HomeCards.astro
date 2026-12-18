@@ -1,5 +1,6 @@
 ---
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import { publications } from '@lib/research-group/publications';
 import { hasResponsiveImage } from '@lib/responsive-image';
 import { sitePath } from '@lib/site-path';
 import homeCards from '../../../config/home-cards.json';
@@ -10,74 +11,222 @@ interface HomeCardConfig {
   href: string;
   alt?: string;
   credit?: string;
+  publicationSlug?: string;
 }
 
 function cardHref(href: string): string | undefined {
   if (href.startsWith('/') && !href.startsWith('//') && !href.includes('\\')) return sitePath(href);
   if (href.startsWith('https://') && URL.canParse(href)) return href;
 }
+
+const imageSizes = '(max-width: 830px) 50vw, 25vw';
+const cards = homeCards.map(({ image, ...data }: HomeCardConfig) => {
+  const src = `/img/research-group/home-cards/${image.trim()}`;
+  return {
+    ...data,
+    src: hasResponsiveImage(src) ? src : undefined,
+    paper: publications.find(({ slug }) => slug === data.publicationSlug),
+  };
+});
 ---
 
-<ul class="home-cards" aria-label="Homepage cards" role="list">
-  {homeCards.map(({ title, image, alt, credit, href }: HomeCardConfig, index) => {
-    const label = title.trim();
-    const titleId = `home-card-title-${index + 1}`;
-    const imagePath = `/img/research-group/home-cards/${image.trim()}`;
-    const destination = label ? cardHref(href.trim()) : undefined;
-    const Card = destination ? 'a' : 'div';
+<div class="home-cover">
+  <div class="cover-heading">
+    <div class="cover-art" aria-hidden="true">
+      {cards.slice(0, 4).map(({ src }) => (
+        <div>
+          {src && <ResponsiveImage src={src} alt="" sizes={imageSizes} maxWidth={1200} loading="eager" />}
+        </div>
+      ))}
+    </div>
+    <slot />
+  </div>
 
-    return (
-      <li>
-        <Card class="home-card" href={destination} aria-labelledby={destination ? titleId : undefined}>
-          <div class="home-card-media">
-            {hasResponsiveImage(imagePath) ? (
-              <ResponsiveImage
-                src={imagePath}
-                alt={alt?.trim() ?? ''}
-                class="home-card-image"
-                sizes="(min-width: 1168px) 256px, (min-width: 1024px) 24vw, 48vw"
-                maxWidth={1200}
-                loading={index < 4 ? 'eager' : 'lazy'}
-              />
-            ) : <span class="home-card-placeholder">Image pending</span>}
-          </div>
-          {label && (
-            <div class="home-card-caption">
-              <span class="home-card-title" id={titleId}>{label}</span>
-              {credit?.trim() && <span class="home-card-credit">{credit}</span>}
-            </div>
-          )}
-        </Card>
-      </li>
-    );
-  })}
-</ul>
+  <highlighted-papers class="highlighted-papers">
+    <section aria-labelledby="highlighted-papers-heading">
+      <h2 id="highlighted-papers-heading" class="home-cards-heading">Highlighted Papers</h2>
+      <ul class="home-cards" role="list">
+        {cards.map(({ title, src, alt, credit, href, paper }, index) => {
+          const label = title.trim();
+          const titleId = 'home-card-title-' + (index + 1);
+          const dialogId = 'highlighted-paper-' + (index + 1);
+          const detailTitleId = 'highlighted-paper-title-' + (index + 1);
+          const destination = label ? cardHref(href.trim()) : undefined;
+          const interactive = Boolean(paper && destination);
+          const Card = interactive ? 'button' : destination ? 'a' : 'div';
+          return (
+            <li>
+              <Card
+                class="home-card"
+                type={interactive ? 'button' : undefined}
+                href={!interactive ? destination : undefined}
+                aria-labelledby={destination ? titleId : undefined}
+                aria-haspopup={interactive ? 'dialog' : undefined}
+                aria-controls={interactive ? dialogId : undefined}
+                data-paper-dialog={interactive ? dialogId : undefined}
+              >
+                <span class="home-card-media">
+                  {src ? (
+                    <ResponsiveImage src={src} alt={alt?.trim() ?? ''} class="home-card-image" sizes={imageSizes} maxWidth={1200} loading={index < 4 ? 'eager' : 'lazy'} />
+                  ) : <span class="home-card-placeholder">Image pending</span>}
+                </span>
+                {label && (
+                  <span class="home-card-caption">
+                    <span class="home-card-title" id={titleId}>{label}</span>
+                    {credit?.trim() && <span class="home-card-credit">{credit}</span>}
+                    {interactive && <span class="home-card-details" aria-hidden="true">Click for details →</span>}
+                  </span>
+                )}
+              </Card>
+              {paper && destination && (
+                <dialog class="paper-dialog" id={dialogId} aria-labelledby={detailTitleId}>
+                  <form method="dialog" class="paper-dialog-controls">
+                    <button class="paper-close" aria-label="Close paper details" autofocus>×</button>
+                  </form>
+                  <article class:list={['paper-citation', { 'paper-citation-with-image': src }]}>
+                    {src && (
+                      <figure class="paper-figure">
+                        <ResponsiveImage src={src} alt={alt?.trim() ?? ''} class="paper-image" sizes="(max-width: 640px) 85vw, 320px" maxWidth={1200} loading="lazy" />
+                        {credit?.trim() && <figcaption>{credit}</figcaption>}
+                      </figure>
+                    )}
+                    <div class="paper-copy">
+                      <p class="paper-kicker">Highlighted Paper</p>
+                      <h3 id={detailTitleId}>{paper.title}</h3>
+                      <p class="paper-authors">{paper.authors.join(', ')}</p>
+                      <p class="paper-meta">{paper.source} · <time datetime={paper.date}>{paper.date.slice(0, 4)}</time></p>
+                      <p class="paper-meta">DOI: {paper.doi}</p>
+                      <p class="paper-summary">{paper.summary}</p>
+                      <a class="paper-read" href={destination}>Read paper <span aria-hidden="true">↗</span></a>
+                    </div>
+                  </article>
+                </dialog>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </highlighted-papers>
+</div>
+
+<script>
+  class HighlightedPapers extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('click', this.openPaper);
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener('click', this.openPaper);
+    }
+
+    private openPaper = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      const trigger = event.target.closest<HTMLButtonElement>('button[data-paper-dialog]');
+      const id = trigger?.dataset.paperDialog;
+      if (!id) return;
+      const dialog = this.querySelector<HTMLDialogElement>('#' + id);
+      if (dialog && !dialog.open) dialog.showModal();
+    };
+  }
+
+  if (!customElements.get('highlighted-papers')) {
+    customElements.define('highlighted-papers', HighlightedPapers);
+  }
+</script>
 
 <style>
+  .home-cover {
+    --columns: 4;
+    --surface: color-mix(in srgb, var(--research-paper) 25%, white);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: clamp(28rem, 59vw, 39rem);
+    padding-top: 3.75rem;
+    background: var(--surface);
+  }
+
+  :global(.dark) .home-cover {
+    --surface: var(--research-paper);
+  }
+
+  .cover-heading {
+    position: relative;
+    background: linear-gradient(110deg, var(--research-panel), var(--surface));
+  }
+
+  .cover-art,
   .home-cards {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.75rem, 2vw, 1.25rem);
-    margin-block-start: 2rem;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+
+  .cover-art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.075;
+    filter: grayscale(1) blur(1px);
+    mask-image: linear-gradient(black 65%, transparent);
+    overflow: hidden;
+  }
+
+  .cover-art > div {
+    position: relative;
+  }
+
+  .cover-art :global(img),
+  .home-card :global(.home-card-image) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .cover-art :global(img) {
+    object-fit: cover;
+    object-position: center 32%;
+  }
+
+  .highlighted-papers,
+  .highlighted-papers > section {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .highlighted-papers {
+    grid-template-rows: 1fr;
+  }
+
+  .home-cards-heading {
+    margin: 0;
+    padding: 0.85rem clamp(1rem, 2.1vw, 2.75rem) 0.55rem;
+    border-block-end: 1px solid var(--research-line);
+    background: var(--research-panel);
+    font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  }
+
+  .home-cards {
+    grid-auto-rows: 1fr;
+    background: var(--surface);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  @media (width >= 1024px) {
-    .home-cards {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
   .home-card {
-    position: relative;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    border: 1px solid var(--research-line);
-    border-radius: 0.35rem;
-    background: var(--research-panel);
+    grid-template-rows: minmax(8rem, 1fr) auto;
+    gap: 1.25rem;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    padding: 1rem clamp(1rem, 2.1vw, 2.75rem) 1.25rem;
+    border: 1px solid transparent;
+    box-shadow: inset 1px 0 var(--research-line);
     color: var(--research-ink);
   }
 
@@ -85,80 +234,163 @@ function cardHref(href: string): string | undefined {
     position: relative;
     display: grid;
     place-items: center;
-    min-block-size: 0;
-    margin: clamp(0.4rem, 1.1vw, 0.8rem);
   }
 
   .home-card :global(.home-card-image) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
     object-fit: contain;
-    object-position: center;
   }
 
-  .home-card-placeholder {
-    padding: 0.5rem;
+  .home-card-placeholder,
+  .home-card-credit {
     color: var(--research-muted);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 
   .home-card-caption {
     display: grid;
     align-content: start;
-    gap: 0.25rem;
-    padding: 0.55rem clamp(0.5rem, 1vw, 0.8rem) 0.65rem;
-    border-block-start: 1px solid var(--research-line);
-    background: var(--research-paper);
+    gap: 0.5rem;
+    min-height: 5.25rem;
     overflow-wrap: anywhere;
   }
 
   .home-card-title {
-    min-block-size: 2.5em;
-    font-size: clamp(0.875rem, 1.5vw, 1.05rem);
+    font-size: clamp(1rem, 1.42vw, 1.5rem);
     font-weight: 650;
     line-height: 1.25;
+    letter-spacing: -0.025em;
   }
 
-  .home-card-credit {
-    min-block-size: 2.8em;
-    color: var(--research-muted);
-    font-size: clamp(0.6875rem, 1.1vw, 0.8125rem);
-    line-height: 1.4;
+  button.home-card {
+    cursor: pointer;
   }
 
-  a.home-card:focus-visible .home-card-title {
+  .home-card-details {
     color: var(--research-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-size: 0.8125rem;
+    font-weight: 650;
   }
 
-  a.home-card:focus-visible {
-    outline: 2px solid var(--research-accent);
-    outline-offset: 2px;
+  .paper-dialog {
+    box-sizing: border-box;
+    width: min(56rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--research-line);
+    border-block-start: 3px solid var(--research-accent);
+    border-radius: 0.55rem;
+    background: var(--research-paper);
+    color: var(--research-ink);
+    box-shadow: 0 14px 48px rgb(0 0 0 / 25%);
+  }
+
+  .paper-dialog::backdrop {
+    background: rgb(20 27 29 / 68%);
+  }
+
+  .paper-dialog-controls {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem 0.65rem 0;
+  }
+
+  .paper-close {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--research-line);
+    border-radius: 0.25rem;
+    color: var(--research-accent);
+    background: transparent;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .paper-citation {
+    display: grid;
+    align-items: start;
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: 0.35rem clamp(1rem, 3.5vw, 2rem) clamp(1rem, 3.5vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .paper-citation-with-image {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .paper-figure { margin: 0; }
+  .paper-figure :global(.paper-image) { display: block; width: 100%; height: auto; object-fit: contain; }
+  .paper-figure figcaption,
+  .paper-meta { color: var(--research-muted); font-size: 0.8125rem; }
+  .paper-figure figcaption { margin-top: 0.55rem; }
+  .paper-copy p { margin: 0; }
+  .paper-copy h3 { margin: 0.4rem 0 0.8rem; font-size: clamp(1.25rem, 2.6vw, 1.9rem); line-height: 1.2; }
+  .paper-kicker { color: var(--research-accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .paper-copy .paper-authors { margin-bottom: 0.55rem; }
+  .paper-copy .paper-summary { margin: 1rem 0; }
+  .paper-read { color: var(--research-accent); font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
+  .paper-close:focus-visible,
+  .paper-read:focus-visible { outline: 2px solid var(--research-accent); outline-offset: 3px; }
+
+  @media (width <= 640px) {
+    .paper-citation-with-image { grid-template-columns: minmax(0, 1fr); }
+    .paper-citation-with-image .paper-copy { grid-row: 1; }
+  }
+
+  a.home-card .home-card-title::after {
+    content: '\00a0↗' / '';
+    color: var(--research-accent);
+    font: 0.85em Arial, sans-serif;
+  }
+
+  :is(a, button).home-card:focus-visible {
+    outline: 3px solid var(--research-accent);
+    outline-offset: -3px;
   }
 
   @media (hover: hover) {
-    a.home-card:hover {
+    :is(a, button).home-card:hover {
+      background: color-mix(in srgb, var(--research-brand) 6%, var(--surface));
       border-color: var(--research-accent);
-    }
-
-    a.home-card:hover .home-card-title {
       color: var(--research-accent);
     }
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    a.home-card {
-      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    :is(a, button).home-card,
+    .home-card-media {
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
     }
 
-    a.home-card:hover {
-      z-index: 1;
+    :is(a, button).home-card:hover .home-card-media {
       transform: scale(1.025);
-      box-shadow: 0 0.4rem 0.9rem color-mix(in srgb, var(--research-ink) 18%, transparent);
+    }
+  }
+
+  @media (width <= 830px) {
+    .home-cover {
+      --columns: 2;
+    }
+
+    .cover-art > div:nth-child(n+3) {
+      display: none;
+    }
+
+    .home-card {
+      grid-template-rows: clamp(6.25rem, 31vw, 11.875rem) auto;
+      gap: 0.75rem;
+      padding: 0.9rem clamp(0.6rem, 3.5vw, 1rem) 0.65rem;
+      box-shadow: inset 1px 1px var(--research-line);
+    }
+
+    .home-card-title {
+      font-size: 0.9375rem;
+    }
+
+    .home-card-credit {
+      font-size: 0.75rem;
     }
   }
 </style>

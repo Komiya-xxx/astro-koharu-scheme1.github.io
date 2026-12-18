@@ -19,10 +19,11 @@
   "image": "coronary-artery-pathology.png",
   "alt": "Coronary artery specimens, histology and a chart of risk-factor associations",
   "credit": "He et al. (2025), Fig. 1 · CC BY 4.0",
-  "href": "https://www.mdpi.com/1422-0067/26/8/3470"
+  "href": "https://www.mdpi.com/1422-0067/26/8/3470",
+  "publicationSlug": "ijms2025"
 }
 ```
 
-站内链接使用 `/people/` 这种以 `/` 开头的页面路径，站外链接填写完整的 `https://` 地址。标题和链接有效时，整张卡会在当前标签页跳转。鼠标悬停会略微放大卡片，键盘焦点显示外框。图片字段留空或找不到对应图片时，卡片显示 `Image pending`。
+站内链接使用 `/people/` 这种以 `/` 开头的页面路径，站外链接填写完整的 `https://` 地址。设置 publicationSlug 并匹配论文记录后，点击卡片先打开详情，再用 Read paper 跳转原文。未设置或未匹配论文记录时，有效链接仍直接跳转。鼠标悬停会高亮卡片并略微放大缩略图，键盘焦点显示外框。图片字段留空或找不到对应图片时，卡片显示 `Image pending`。
 
 需要更多卡片时，在 JSON 数组末尾追加记录即可。修改可以先在本地运行 `pnpm dev` 查看，提交到 `main` 后由现有的 GitHub Actions 发布到 Pages。

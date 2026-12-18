@@ -108,49 +108,86 @@ body:has(.research-page) #mobile-menu-container :is(button, svg) {
   line-height: 1.6;
 }
 
-.research-hero {
-  padding-block: clamp(5rem, 8vw, 7rem) clamp(2.25rem, 4vw, 3.5rem);
+.research-hero-copy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 10.875rem;
+  padding-block: 1.875rem 1.25rem;
 }
 
-.research-hero p {
-  margin-block: 0.8rem 1.25rem;
-  color: var(--research-muted);
+.research-hero-copy h1 {
+  max-width: none;
+  font-size: clamp(2.5rem, 5.12vw, 4.5rem);
+  letter-spacing: -0.035em;
+}
+
+.research-hero-deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  margin-block-start: 0.75rem;
   font-size: 1.125rem;
 }
 
+.research-hero-deck p {
+  margin: 0;
+  font-size: inherit;
+}
+
 .research-hero-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  white-space: nowrap;
   border: 1px solid currentColor;
   border-radius: 0.25rem;
   color: var(--research-accent);
-  padding: 0.65rem 1rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.9em;
   font-weight: 680;
 }
 
-.research-hero-link:hover {
-  background: var(--research-panel);
+.research-hero-link:is(:hover, :focus-visible) {
+  border-color: var(--research-brand);
+  background: var(--research-brand);
+  color: white;
 }
 
-.research-areas {
-  background: var(--research-panel);
-  padding-block: 1.85rem;
+@media (width <= 830px) {
+  .research-hero-copy {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 0.8rem;
+    padding-block: 1rem;
+  }
+
+  .research-hero-copy h1 {
+    font-size: clamp(1.875rem, 8.5vw, 2.5rem);
+  }
+
+  .research-hero-deck {
+    margin-block-start: 0.35rem;
+    font-size: 0.875rem;
+  }
+
+  .research-hero-link {
+    min-height: 2.5rem;
+    font-size: inherit;
+  }
 }
 
-.research-areas .research-container,
 .research-section-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem 2rem;
-}
-
-.research-areas ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.8rem;
-  color: var(--research-accent);
-  font-weight: 650;
 }
 
 .research-section {

@@ -1,0 +1,179 @@
+---
+import { areaSummaries, researchAreas } from '@lib/research-group/group';
+---
+
+<section class="research-areas" aria-labelledby="research-heading">
+  <div class="research-container">
+    <h2 id="research-heading">Research Areas</h2>
+    <research-topics>
+      {researchAreas.map((area) => (
+        <details name="research-area">
+          <summary><strong>{area}</strong></summary>
+          <p>{areaSummaries[area]}</p>
+        </details>
+      ))}
+    </research-topics>
+  </div>
+</section>
+
+<script>
+  class ResearchTopics extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const topics = this.querySelectorAll('details');
+      const close = () => {
+        for (const topic of topics) topic.open = false;
+      };
+
+      for (const topic of topics) {
+        const summary = topic.querySelector('summary')!;
+        const panel = topic.querySelector('p')!;
+        let preview = false;
+        topic.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse' || topic.open) return;
+          preview = true;
+          topic.open = true;
+        }, { signal });
+        topic.addEventListener('pointerleave', () => {
+          if (preview) topic.open = false;
+          preview = false;
+        }, { signal });
+        summary.addEventListener('click', (event) => {
+          if (preview && topic.open) event.preventDefault();
+          preview = false;
+        }, { signal });
+        topic.addEventListener('toggle', () => {
+          if (!topic.open) {
+            preview = false;
+            return;
+          }
+          if (getComputedStyle(panel).position === 'static') {
+            if (!preview) topic.scrollIntoView({ block: 'nearest' });
+            return;
+          }
+          const trigger = summary.getBoundingClientRect();
+          const below = window.innerHeight - trigger.bottom;
+          const above = trigger.top - 64;
+          topic.classList.toggle('above', below < panel.offsetHeight && above > below);
+        }, { signal });
+        summary.addEventListener('keydown', (event) => {
+          if (event.key === 'Tab') topic.open = false;
+        }, { signal });
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') close();
+      }, { signal });
+      document.addEventListener('click', (event) => {
+        if (!event.composedPath().includes(this)) close();
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+
+  customElements.define('research-topics', ResearchTopics);
+</script>
+
+<style>
+  .research-areas {
+    background: var(--research-panel);
+    padding-block: 1.85rem;
+  }
+
+  .research-container,
+  research-topics {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.8rem;
+  }
+
+  details {
+    position: relative;
+    scroll-margin-block: 4rem 1rem;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    color: var(--research-accent);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '';
+    width: 0.48rem;
+    height: 0.48rem;
+    border-inline-end: 2px solid;
+    border-block-end: 2px solid;
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+
+  details[open] summary::after {
+    transform: translateY(0.1rem) rotate(225deg);
+  }
+
+  summary:focus-visible {
+    outline: 2px solid var(--research-accent);
+    outline-offset: 3px;
+  }
+
+  details p {
+    position: absolute;
+    z-index: 2;
+    inset: 100% 0 auto auto;
+    width: 26rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--research-line);
+    border-inline-start: 3px solid var(--research-accent);
+    border-radius: 0.35rem;
+    background: var(--research-paper);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 12%);
+    font-size: 0.9375rem;
+  }
+
+  details.above p {
+    top: auto;
+    bottom: 100%;
+  }
+
+  @media (width <= 830px) {
+    .research-areas {
+      padding-block: 1.35rem;
+    }
+
+    .research-container,
+    research-topics {
+      display: grid;
+      gap: 0;
+      justify-content: stretch;
+    }
+
+    h2 {
+      margin-bottom: 0.5rem;
+    }
+
+    summary {
+      justify-content: space-between;
+    }
+
+    details p {
+      position: static;
+      width: auto;
+      box-shadow: none;
+    }
+  }
+</style>
