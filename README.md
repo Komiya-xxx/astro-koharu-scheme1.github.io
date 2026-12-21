@@ -2,7 +2,7 @@
 
 **Language:** **中文** | [English](./docs/README.en.md) | [日本語](./docs/README.ja.md)
 
-[快捷链接](komiya-xxx.github.io/astro-koharu-scheme1.github.io)
+[快捷链接](https://komiya-xxx.github.io/astro-koharu-scheme1.github.io)
 
 博客整体设计灵感来自 Hexo 的 [Shoka](https://shoka.lostyu.me/computer-science/note/theme-shoka-doc/) 主题，用更现代的技术栈打造属于你的个人博客。
 
